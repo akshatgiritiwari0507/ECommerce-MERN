@@ -3,21 +3,35 @@ import { Fragment } from "react";
 import { Label } from "../ui/label";
 import { Checkbox } from "../ui/checkbox";
 import { Separator } from "../ui/separator";
+import { Button } from "../ui/button";
 
-function ProductFilter({ filters, handleFilter }) {
+function ProductFilter({ filters, handleFilter, handleClearFilters }) {
   return (
     <div className="bg-background rounded-lg shadow-sm">
-      <div className="p-4 border-b">
+      <div className="p-4 border-b flex items-center justify-between">
         <h2 className="text-lg font-extrabold">Filters</h2>
+        {filters && Object.keys(filters).length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleClearFilters}
+            className="text-xs"
+          >
+            Clear
+          </Button>
+        )}
       </div>
       <div className="p-4 space-y-4">
         {Object.keys(filterOptions).map((keyItem) => (
-          <Fragment>
+          <Fragment key={keyItem}>
             <div>
-              <h3 className="text-base font-bold">{keyItem}</h3>
+              <h3 className="text-base font-bold capitalize">{keyItem}</h3>
               <div className="grid gap-2 mt-2">
                 {filterOptions[keyItem].map((option) => (
-                  <Label className="flex font-medium items-center gap-2 ">
+                  <Label
+                    key={option.id}
+                    className="flex font-medium items-center gap-2 cursor-pointer"
+                  >
                     <Checkbox
                       checked={
                         filters &&

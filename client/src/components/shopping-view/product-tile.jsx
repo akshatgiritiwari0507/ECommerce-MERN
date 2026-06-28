@@ -7,7 +7,15 @@ function ShoppingProductTile({
   product,
   handleGetProductDetails,
   handleAddtoCart,
+  cartItems,
+  handleUpdateQuantity,
+  handleRemoveFromCart,
 }) {
+  const cartItem = cartItems?.items?.find(
+    (item) => item.productId === product?._id
+  );
+  const currentQuantity = cartItem?.quantity || 0;
+
   return (
     <Card className="w-full max-w-sm mx-auto">
       <div onClick={() => handleGetProductDetails(product?._id)}>
@@ -62,6 +70,35 @@ function ShoppingProductTile({
           <Button className="w-full opacity-60 cursor-not-allowed">
             Out Of Stock
           </Button>
+        ) : currentQuantity > 0 ? (
+          <div className="flex items-center gap-2 w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                currentQuantity === 1
+                  ? handleRemoveFromCart(product?._id)
+                  : handleUpdateQuantity(product?._id, currentQuantity - 1)
+              }
+              className="w-10 h-10"
+            >
+              -
+            </Button>
+            <span className="flex-1 text-center font-semibold">
+              {currentQuantity}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                handleUpdateQuantity(product?._id, currentQuantity + 1)
+              }
+              disabled={currentQuantity >= product?.totalStock}
+              className="w-10 h-10"
+            >
+              +
+            </Button>
+          </div>
         ) : (
           <Button
             onClick={() => handleAddtoCart(product?._id, product?.totalStock)}

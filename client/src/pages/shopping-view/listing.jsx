@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
 import { sortOptions } from "@/config";
-import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
+import {
+  addToCart,
+  fetchCartItems,
+  updateCartQuantity,
+  deleteCartItem,
+} from "@/store/shop/cart-slice";
 import {
   fetchAllFilteredProducts,
   fetchProductDetails,
@@ -78,6 +83,11 @@ function ShoppingListing() {
     sessionStorage.setItem("filters", JSON.stringify(cpyFilters));
   }
 
+  function handleClearFilters() {
+    setFilters({});
+    sessionStorage.removeItem("filters");
+  }
+
   function handleGetProductDetails(getCurrentProductId) {
     console.log(getCurrentProductId);
     dispatch(fetchProductDetails(getCurrentProductId));
@@ -120,6 +130,41 @@ function ShoppingListing() {
     });
   }
 
+  function handleUpdateQuantity(productId, newQuantity) {
+    if (newQuantity <= 0) {
+      handleRemoveFromCart(productId);
+      return;
+    }
+
+    dispatch(
+      updateCartQuantity({
+        userId: user?.id,
+        productId,
+        quantity: newQuantity,
+      })
+    ).then((data) => {
+      if (data?.payload?.success) {
+        dispatch(fetchCartItems(user?.id));
+      }
+    });
+  }
+
+  function handleRemoveFromCart(productId) {
+    dispatch(
+      deleteCartItem({
+        userId: user?.id,
+        productId,
+      })
+    ).then((data) => {
+      if (data?.payload?.success) {
+        dispatch(fetchCartItems(user?.id));
+        toast({
+          title: "Product removed from cart",
+        });
+      }
+    });
+  }
+
   useEffect(() => {
     setSort("price-lowtohigh");
     setFilters(JSON.parse(sessionStorage.getItem("filters")) || {});
@@ -147,7 +192,11 @@ function ShoppingListing() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 p-4 md:p-6">
-      <ProductFilter filters={filters} handleFilter={handleFilter} />
+      <ProductFilter
+        filters={filters}
+        handleFilter={handleFilter}
+        handleClearFilters={handleClearFilters}
+      />
       <div className="bg-background w-full rounded-lg shadow-sm">
         <div className="p-4 border-b flex items-center justify-between">
           <h2 className="text-lg font-extrabold">All Products</h2>
@@ -188,6 +237,9 @@ function ShoppingListing() {
                   handleGetProductDetails={handleGetProductDetails}
                   product={productItem}
                   handleAddtoCart={handleAddtoCart}
+                  cartItems={cartItems}
+                  handleUpdateQuantity={handleUpdateQuantity}
+                  handleRemoveFromCart={handleRemoveFromCart}
                 />
               ))
             : null}
